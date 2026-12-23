@@ -17,7 +17,8 @@ out vec4 fragColor;
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) / u_resolution.y;
   float d = length(p);
-  float c = 1.0 - smoothstep(0.0, 0.5, d);
+  float r = 0.4 + 0.1 * sin(u_time * 1.0);
+  float c = 1.0 - smoothstep(0.0, r, d);
   fragColor = vec4(c, c, 0.0, 1.0);
 }`;
 
