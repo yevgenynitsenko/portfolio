@@ -14,11 +14,18 @@ uniform vec2 u_resolution;   // размер экрана в пикселях
 uniform float u_time;        // время в секундах (пригодится позже)
 out vec4 fragColor;
 
+float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.0) / k;
+  return min(a, b) - h * h * k * 0.25;
+}
+
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) / u_resolution.y;
-  float d = length(p);
-  float r = 0.4 + 0.1 * sin(u_time * 1.0);
-  float c = 1.0 - smoothstep(0.0, r, d);
+  float x = 0.2 + 0.1 * sin(u_time);
+  float d1 = length(p - vec2(x, 0.0)) - 0.15;
+  float d2 = length(p - vec2(-x, 0.0)) - 0.15;
+  float d = smin(d1, d2, 0.3);
+  float c = 1.0 - smoothstep(0.0, 2.0 / u_resolution.y, d);
   fragColor = vec4(c, c, 0.0, 1.0);
 }`;
 
