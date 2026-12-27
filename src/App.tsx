@@ -12,6 +12,7 @@ const fragmentShaderSource = `#version 300 es
 precision highp float;
 uniform vec2 u_resolution;   // размер экрана в пикселях
 uniform float u_time;        // время в секундах (пригодится позже)
+uniform vec2 u_mouse;
 out vec4 fragColor;
 
 float smin(float a, float b, float k) {
@@ -23,7 +24,7 @@ float map(vec3 p) {
   float x = 0.6 + 0.4 * sin(u_time);
   float d1 = length(p - vec3(x, 0.0, 0.0)) - 0.5;
   float d2 = length(p - vec3(-x, 0.0, 0.0)) - 0.5;
-  float d3 = length(p - vec3(0.0, 0.8 * sin(u_time), 0.0)) - 0.5;
+  float d3 = length(p - vec3(u_mouse.x * 3.0, u_mouse.y * 3.0, 0.0)) - 0.5;
   float d = smin(d1, d2, 0.5);
   return smin(d, d3, 0.5);
 }
@@ -99,6 +100,15 @@ export default function App() {
     const uResolution = gl.getUniformLocation(program, "u_resolution");
     const uTime = gl.getUniformLocation(program, "u_time");
 
+    const uMouse = gl.getUniformLocation(program, "u_mouse");
+    let mouseX = 0;
+    let mouseY = 0;
+    function onMove(e: PointerEvent) {
+      mouseX = (e.clientX - window.innerWidth / 2) / window.innerHeight;
+      mouseY = -(e.clientY - window.innerHeight / 2) / window.innerHeight;
+    }
+    window.addEventListener("pointermove", onMove);
+
     function resize() {
       const dpr = Math.min(window.devicePixelRatio, 2);
       canvas.width = canvas.clientWidth * dpr;
@@ -113,6 +123,7 @@ export default function App() {
     function frame() {
       gl!.uniform2f(uResolution, canvas.width, canvas.height);
       gl!.uniform1f(uTime, (performance.now() - start) / 1000);
+      gl!.uniform2f(uMouse, mouseX, mouseY);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
       raf = requestAnimationFrame(frame);
     }
@@ -121,6 +132,7 @@ export default function App() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
     };
   }, []);
 
