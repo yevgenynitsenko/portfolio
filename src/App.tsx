@@ -19,15 +19,41 @@ float smin(float a, float b, float k) {
   return min(a, b) - h * h * k * 0.25;
 }
 
+float map(vec3 p) {
+return length(p) - 1.0;
+}
+
+vec3 getNormal(vec3 p) {
+  vec2 e = vec2(0.001, 0.0);
+  return normalize(vec3(
+    map(p + e.xyy) - map(p - e.xyy),
+    map(p + e.yxy) - map(p - e.yxy),
+    map(p + e.yyx) - map(p - e.yyx)
+    ));
+    }
+
 void main() {
-  vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) / u_resolution.y;
-  float x = 0.2 + 0.1 * sin(u_time);
-  float d1 = length(p - vec2(x, 0.0)) - 0.15;
-  float d2 = length(p - vec2(-x, 0.0)) - 0.15;
-  float d = smin(d1, d2, 0.3);
-  float c = 1.0 - smoothstep(0.0, 2.0 / u_resolution.y, d);
-  fragColor = vec4(c, c, 0.0, 1.0);
-}`;
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / u_resolution.y;
+  vec3 ro = vec3(0.0, 0.0, -3.0);
+  vec3 rd = normalize(vec3(uv, 1.0));
+
+  float t = 0.0;
+  for (int i = 0; i < 80; i++) {
+    float d = map(ro + rd * t);
+    if (d < 0.001 || t > 20.0) break;
+    t += d;
+    }
+
+    vec3 color = vec3(0.0);
+    if (t < 20.0) {
+      vec3 p = ro + rd * t;
+      vec3 n = getNormal(p);
+      vec3 light = normalize(vec3(1.0, 1.0, -1.0));
+      float diff = max(dot(n, light), 0.0);
+      color = vec3(1.0, 0.8, 0.1) * diff;
+    }
+    fragColor = vec4(color, 1.0);
+    }` ;
 
 // ⬛ ЧЁРНЫЙ ЯЩИК до конца файла — плумбинг WebGL. Просто вставь.
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
