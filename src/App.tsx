@@ -49,20 +49,20 @@ void main() {
     t += d;
     }
 
-    vec3 color = vec3(0.0);
+    vec3 color = vec3(133.0, 206.0, 209.0) / 255.0;
   if (t < 20.0) {
     vec3 p = ro + rd * t;
     vec3 n = getNormal(p);
     vec3 light = normalize(vec3(1.0, 1.0, -1.0));
     float diff = max(dot(n, light), 0.0);
 
-    color = vec3(1.0, 0.8, 0.1) * (diff + 0.15);
+    color = vec3(0.04, 0.08, 0.18) * (diff + 0.15);
 
     float spec = pow(max(dot(reflect(-light, n), -rd), 0.0), 32.0);
     color += vec3(1.0) * spec;
 
     float rim = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
-    color += vec3(0.2, 0.4, 1.0) * rim;
+    color += vec3(0.5, 0.8, 0.8) * rim;
   }
   fragColor = vec4(color, 1.0);
 }`;
