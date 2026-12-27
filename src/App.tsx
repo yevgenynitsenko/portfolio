@@ -23,7 +23,9 @@ float map(vec3 p) {
   float x = 0.6 + 0.4 * sin(u_time);
   float d1 = length(p - vec3(x, 0.0, 0.0)) - 0.5;
   float d2 = length(p - vec3(-x, 0.0, 0.0)) - 0.5;
-  return smin(d1, d2, 0.5);
+  float d3 = length(p - vec3(0.0, 0.8 * sin(u_time), 0.0)) - 0.5;
+  float d = smin(d1, d2, 0.5);
+  return smin(d, d3, 0.5);
 }
 
 vec3 getNormal(vec3 p) {
