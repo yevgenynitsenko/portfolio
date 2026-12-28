@@ -102,6 +102,8 @@ export default function App() {
 
     const uMouse = gl.getUniformLocation(program, "u_mouse");
     let mouseX = 0;
+    let smoothX = 0;
+    let smoothY = 0;
     let mouseY = 0;
     function onMove(e: PointerEvent) {
       mouseX = (e.clientX - window.innerWidth / 2) / window.innerHeight;
@@ -123,7 +125,9 @@ export default function App() {
     function frame() {
       gl!.uniform2f(uResolution, canvas.width, canvas.height);
       gl!.uniform1f(uTime, (performance.now() - start) / 1000);
-      gl!.uniform2f(uMouse, mouseX, mouseY);
+      smoothX += (mouseX - smoothX) * 0.2;
+      smoothY += (mouseY - smoothY) * 0.2;
+      gl!.uniform2f(uMouse, smoothX, smoothY);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
       raf = requestAnimationFrame(frame);
     }
